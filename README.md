@@ -2,7 +2,8 @@
 
 A client-side web app that assigns dancers to stage positions. It ranks dancers with a weighted score of height and per-segment skill, splits them into rows, and places them center-out.
 
-**Live demo:** add your site link here
+**Live demo:** https://yourteam-formations.netlify.app/
+
 
 ## Features
 
