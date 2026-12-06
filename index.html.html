@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Formation Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0f7;--panel:#ffffff;--ink:#1c1733;--muted:#5d5878;--line:#d6d9e8;
+  --stage:#2b2252;--stage2:#3a2f6e;--accent:#e6205f;--accent-ink:#ffffff;--chip:#ffd6e4;--chip-ink:#4a0b22;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15122a;--panel:#201b3d;--ink:#efecff;--muted:#a9a3cc;--line:#352f5e;
+  --stage:#0f0c22;--stage2:#241d4a;--accent:#ff5c92;--accent-ink:#2a0615;--chip:#ffd6e4;--chip-ink:#4a0b22;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15122a;--panel:#201b3d;--ink:#efecff;--muted:#a9a3cc;--line:#352f5e;
+  --stage:#0f0c22;--stage2:#241d4a;--accent:#ff5c92;--accent-ink:#2a0615;--chip:#ffd6e4;--chip-ink:#4a0b22;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif;min-height:100%}
+h1,h2{font-family:Syne,"Instrument Sans",system-ui,sans-serif;margin:0;line-height:1.05}
+h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.25rem;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 48px}
+header p{margin:10px 0 0;color:var(--muted);max-width:56ch}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:500}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.small{padding:4px 10px;font-size:.875rem}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 14px;align-items:center}
+.tab{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 16px;font-weight:500}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.controls{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;margin-bottom:16px}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--muted)}
+.controls input[type=range]{width:220px;max-width:100%;accent-color:var(--accent)}
+.controls .ends{display:flex;justify-content:space-between;font-size:.75rem}
+.controls select,.controls input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--ink)}
+.stage{position:relative;aspect-ratio:16/11;border-radius:14px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 30%,var(--stage2),var(--stage) 75%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.aud{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:rgba(255,255,255,.55);font-size:.8rem}
+.dancer{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:left .6s cubic-bezier(.3,.8,.3,1),top .6s cubic-bezier(.3,.8,.3,1);width:84px;pointer-events:none}
+.dot{width:clamp(34px,6vw,50px);aspect-ratio:1;border-radius:50%;background:var(--chip);color:var(--chip-ink);display:grid;place-items:center;font-weight:700;font-size:clamp(.8rem,1.8vw,1rem);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.dancer.learn .dot{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.nm{color:#fff;font-size:.75rem;font-weight:600;white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+.ht{color:rgba(255,255,255,.6);font-size:.6875rem;margin-top:-3px}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.75);text-align:center;padding:20px}
+.order{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.order li{display:flex;gap:10px;font-size:.9375rem}
+.order b{min-width:5.5em}
+.note{color:var(--muted);font-size:.875rem;margin:12px 0 0}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;font-size:.8125rem;color:var(--muted);padding:0 6px 8px 0}
+td{padding:4px 6px 4px 0;vertical-align:middle}
+td input[type=text],td input[type=number],td select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--ink)}
+td input[type=number]{width:54px}
+.hcell{display:flex;gap:4px;align-items:center;white-space:nowrap;font-size:.875rem;color:var(--muted)}
+.x{background:none;border:0;color:var(--muted);font-size:1.2rem;padding:4px 8px;border-radius:8px}
+.x:hover{color:var(--accent)}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.segname{display:flex;gap:8px;align-items:end}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div>
+        <h1>Formation Finder</h1>
+        <p>Add your dancers, rate how well each one knows each segment, and get a stage layout in one tap.</p>
+      </div>
+      <button class="btn small" id="theme" type="button" aria-label="Switch light or dark mode">Light/dark</button>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="Segments"></div>
+
+  <div class="grid">
+    <section class="panel" aria-label="Stage">
+      <div class="controls">
+        <label>Segment name
+          <input type="text" id="segName">
+        </label>
+        <label>What matters more here?
+          <input type="range" id="mix" min="0" max="100" step="5">
+          <span class="ends"><span>Even heights</span><span>Best dancers up front</span></span>
+        </label>
+        <label>Rows
+          <select id="rows"><option value="0">Auto</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+        </label>
+        <button class="btn primary" id="shuffle" type="button">Try another layout</button>
+      </div>
+      <div class="stage" id="stage" aria-live="polite"><div class="aud">Audience</div></div>
+      <ul class="order" id="order"></ul>
+      <p class="note">Positions are shown as the audience sees them, left to right. Dancers marked still learning go to the back corners, where they can watch the others.</p>
+    </section>
+
+    <section class="panel" aria-label="Dancers">
+      <h2>Your dancers</h2>
+      <p class="note" style="margin:4px 0 12px">Skill ratings apply to the segment you have open.</p>
+      <table>
+        <thead><tr><th>Name</th><th>Height</th><th id="skillHead">Skill</th><th></th></tr></thead>
+        <tbody id="roster"></tbody>
+      </table>
+      <div class="row-actions">
+        <button class="btn" id="add" type="button">Add dancer</button>
+        <button class="btn" id="clear" type="button">Remove everyone</button>
+      </div>
+    </section>
+  </div>
+  <div class="row-actions" style="margin-top:16px">
+    <button class="btn small" id="addSeg" type="button">Add segment</button>
+    <button class="btn small" id="delSeg" type="button">Delete this segment</button>
+  </div>
+</div>
+
+<script>
+const KEY='formation-finder-v1';
+const LABELS=['Still learning','Shaky','Okay','Solid','Strong','Standout'];
+let uid=0; const nid=()=>'i'+(Date.now().toString(36))+(uid++);
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function sample(){
+  const names=[['Maya',64],['Jordan',68],['Tess',61],['Priya',66],['Camille',63],['Zoe',69]];
+  const segs=[{id:nid(),name:'Opening',mix:50,rows:0},{id:nid(),name:'Chorus',mix:70,rows:0}];
+  return {active:0,segs,dancers:names.map(([n,h])=>({id:nid(),name:n,h,sk:{},j:Math.random()*.1}))};
+}
+let S=load()||sample();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const seg=()=>S.segs[S.active];
+const fmt=h=>Math.floor(h/12)+"'"+(h%12)+'"';
+
+function layout(sg){
+  const D=S.dancers,n=D.length; if(!n) return [];
+  const hs=D.map(d=>d.h),lo=Math.min(...hs),hi=Math.max(...hs);
+  const hn=d=>hi===lo?.5:(d.h-lo)/(hi-lo);
+  const sk=d=>d.sk[sg.id]??3, w=sg.mix/100;
+  const front=d=>w*(sk(d)/5)+(1-w)*(1-hn(d))+d.j-(sk(d)===0?2:0);
+  const key=d=>w*(sk(d)/5)+(1-w)*hn(d)+d.j-(sk(d)===0?2:0);
+  const r=Math.min(n,sg.rows||(n<=4?1:n<=9?2:n<=15?3:4));
+  const base=Math.floor(n/r),sizes=Array(r).fill(base);
+  for(let i=0,e=n-base*r;i<e;i++) sizes[r-1-i]++;
+  const sorted=[...D].sort((a,b)=>front(b)-front(a));
+  const out=[];let p=0;
+  sizes.forEach((k,ri)=>{
+    const group=sorted.slice(p,p+k).sort((a,b)=>key(b)-key(a));p+=k;
+    const c=(k-1)/2;
+    const slots=[...Array(k).keys()].sort((a,b)=>Math.abs(a-c)-Math.abs(b-c)||a-b);
+    const y=r===1?52:78-ri*(56/(r-1));
+    group.forEach((d,i)=>{
+      const s=slots[i];
+      out.push({d,row:ri,slot:s,x:k===1?50:14+s*(72/(k-1)),y});
+    });
+  });
+  return out;
+}
+
+const els={};
+function renderStage(){
+  const st=$('stage'),pos=layout(seg());
+  st.querySelectorAll('.empty').forEach(e=>e.remove());
+  const live=new Set(pos.map(p=>p.d.id));
+  Object.keys(els).forEach(id=>{if(!live.has(id)){els[id].remove();delete els[id]}});
+  if(!pos.length){
+    const e=document.createElement('div');e.className='empty';e.textContent='Add a dancer to see the layout.';st.appendChild(e);
+  }
+  pos.forEach(p=>{
+    let el=els[p.d.id];
+    if(!el){el=document.createElement('div');el.className='dancer';el.innerHTML='<div class="dot"></div><div class="nm"></div><div class="ht"></div>';st.appendChild(el);els[p.d.id]=el}
+    el.style.left=p.x+'%';el.style.top=p.y+'%';
+    el.classList.toggle('learn',(p.d.sk[seg().id]??3)===0);
+    const nm=p.d.name.trim()||'?';
+    el.querySelector('.dot').textContent=nm.slice(0,1).toUpperCase();
+    el.querySelector('.nm').textContent=nm;
+    el.querySelector('.ht').textContent=fmt(p.d.h);
+  });
+  const rows={};pos.forEach(p=>(rows[p.row]=rows[p.row]||[]).push(p));
+  const R=Object.keys(rows).length;
+  $('order').innerHTML=Object.keys(rows).sort((a,b)=>a-b).map(ri=>{
+    const label=ri==0?'Front':(ri==R-1?'Back':'Row '+(+ri+1));
+    const names=rows[ri].sort((a,b)=>a.slot-b.slot).map(p=>esc(p.d.name.trim()||'?')).join(', ');
+    return '<li><b>'+(R===1?'Row':label)+'</b><span>'+names+'</span></li>';
+  }).join('');
+}
+
+function renderTabs(){
+  $('tabs').innerHTML=S.segs.map((s,i)=>'<button class="tab" role="tab" type="button" data-i="'+i+'" aria-selected="'+(i===S.active)+'">'+esc(s.name||'Untitled')+'</button>').join('');
+}
+function renderControls(){
+  const s=seg();$('segName').value=s.name;$('mix').value=s.mix;$('rows').value=String(s.rows||0);
+  $('skillHead').textContent='Skill: '+(s.name||'this segment');
+}
+function renderRoster(){
+  const sid=seg().id;
+  $('roster').innerHTML=S.dancers.map(d=>{
+    const v=d.sk[sid]??3;
+    return '<tr data-id="'+d.id+'"><td><input type="text" class="n" value="'+esc(d.name)+'" aria-label="Dancer name" placeholder="Name"></td>'
+    +'<td><div class="hcell"><input type="number" class="ft" min="3" max="7" value="'+Math.floor(d.h/12)+'" aria-label="Feet">ft <input type="number" class="in" min="0" max="11" value="'+(d.h%12)+'" aria-label="Inches">in</div></td>'
+    +'<td><select class="s" aria-label="Skill for this segment">'+LABELS.map((l,i)=>'<option value="'+i+'"'+(i===v?' selected':'')+'>'+l+'</option>').join('')+'</select></td>'
+    +'<td><button class="x" type="button" aria-label="Remove dancer">&times;</button></td></tr>';
+  }).join('')||'<tr><td colspan="4" class="note">No dancers yet. Add your first one below.</td></tr>';
+}
+function renderAll(){renderTabs();renderControls();renderRoster();renderStage();save()}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){S.active=+b.dataset.i;renderAll()}});
+$('segName').addEventListener('input',e=>{seg().name=e.target.value;renderTabs();$('skillHead').textContent='Skill: '+(seg().name||'this segment');save()});
+$('mix').addEventListener('input',e=>{seg().mix=+e.target.value;renderStage();save()});
+$('rows').addEventListener('change',e=>{seg().rows=+e.target.value;renderStage();save()});
+$('shuffle').addEventListener('click',()=>{S.dancers.forEach(d=>d.j=Math.random()*.25);renderStage();save()});
+$('add').addEventListener('click',()=>{S.dancers.push({id:nid(),name:'',h:65,sk:{},j:Math.random()*.1});renderRoster();renderStage();save();
+  const f=$('roster').querySelector('tr:last-child .n');if(f)f.focus()});
+$('clear').addEventListener('click',()=>{if($('clear').dataset.sure){S.dancers=[];delete $('clear').dataset.sure;$('clear').textContent='Remove everyone';renderAll()}else{$('clear').dataset.sure=1;$('clear').textContent='Tap again to remove everyone'}});
+$('addSeg').addEventListener('click',()=>{S.segs.push({id:nid(),name:'Segment '+(S.segs.length+1),mix:50,rows:0});S.active=S.segs.length-1;renderAll();$('segName').focus();$('segName').select()});
+$('delSeg').addEventListener('click',()=>{
+  if(S.segs.length<2){$('delSeg').textContent='You need at least one segment';setTimeout(()=>$('delSeg').textContent='Delete this segment',2000);return}
+  S.segs.splice(S.active,1);S.active=Math.max(0,S.active-1);renderAll()});
+$('roster').addEventListener('input',e=>{
+  const tr=e.target.closest('tr');if(!tr||!tr.dataset.id)return;
+  const d=S.dancers.find(x=>x.id===tr.dataset.id);if(!d)return;
+  if(e.target.classList.contains('n'))d.name=e.target.value;
+  else if(e.target.classList.contains('ft')||e.target.classList.contains('in')){
+    const ft=Math.max(3,Math.min(7,+tr.querySelector('.ft').value||5)),inch=Math.max(0,Math.min(11,+tr.querySelector('.in').value||0));
+    d.h=ft*12+inch}
+  else if(e.target.classList.contains('s'))d.sk[seg().id]=+e.target.value;
+  renderStage();save();
+});
+$('roster').addEventListener('click',e=>{
+  if(!e.target.classList.contains('x'))return;
+  const id=e.target.closest('tr').dataset.id;S.dancers=S.dancers.filter(d=>d.id!==id);renderRoster();renderStage();save()});
+$('theme').addEventListener('click',()=>{
+  const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  r.dataset.theme=dark?'light':'dark'});
+renderAll();
+</script>
+</body>
+</html>
